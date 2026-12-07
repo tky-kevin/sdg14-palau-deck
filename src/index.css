@@ -1,0 +1,196 @@
+/* 只掃描 src：預設會把整個專案（含 dist 裡 12 MB 的舊 bundle）當成 class 來源，
+   光是掃描就要 100 秒以上。限制來源後約 15 毫秒。 */
+@import "tailwindcss" source("../src");
+
+@theme {
+  --color-abyss: #04121e;
+  --color-surface: #0a2233;
+  --color-surface2: #10314a;
+  --color-ink: #e9f4f2;
+  --color-muted: #8fb0bc;
+  --color-faint: #5e7e8c;
+  --color-lagoon: #3fd0dc;
+  --color-lagoon-deep: #1fa3b5;
+  --color-gold: #e9b44c;
+  --color-gold-deep: #c08a28;
+  --color-coral: #ff6f61;
+  --color-coral-deep: #e1503f;
+  --color-kelp: #6fcf97;
+  --color-kelp-deep: #43a86e;
+  --color-violet: #9a8cff;
+  --color-violet-deep: #7e70e0;
+  --font-display: "Noto Serif TC", "PMingLiU", serif;
+  --font-body: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+}
+
+@font-face {
+  font-family: "Noto Sans TC";
+  src: url("./assets/fonts/NotoSansTC-subset.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif TC";
+  src: url("./assets/fonts/NotoSerifTC-subset.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: #020a12;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.card {
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  border: 1px solid rgba(127, 178, 196, 0.16);
+  border-radius: 14px;
+}
+
+.hairline {
+  border-color: rgba(127, 178, 196, 0.16);
+}
+
+.notes-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.notes-scroll::-webkit-scrollbar-thumb {
+  background: rgba(127, 178, 196, 0.25);
+  border-radius: 4px;
+}
+.notes-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 可直接編輯的講者備忘錄：看起來像內文，游標移入／聚焦時才提示可編輯 */
+.notes-editor {
+  display: block;
+  width: 100%;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  caret-color: var(--color-lagoon);
+  transition: background-color 0.15s ease;
+}
+.notes-editor::placeholder {
+  color: var(--color-faint);
+}
+.notes-editor:hover {
+  background: rgba(127, 178, 196, 0.04);
+}
+.notes-editor:focus {
+  background: rgba(127, 178, 196, 0.07);
+}
+.notes-editor::selection {
+  background: rgba(63, 208, 220, 0.28);
+}
+
+.bar-mark {
+  transition: filter 0.15s ease;
+}
+.bar-mark:hover {
+  filter: brightness(1.25);
+}
+
+/* 列印檢視（#print）：22 頁靜態排版，地圖以離屏快照輸出 */
+body.print-mode {
+  overflow: auto;
+}
+
+.print-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 10px 16px;
+  background: rgba(4, 18, 30, 0.92);
+}
+.print-toolbar button,
+.print-toolbar a {
+  font-size: 13px;
+  color: var(--color-lagoon);
+  border: 1px solid rgba(63, 208, 220, 0.4);
+  border-radius: 999px;
+  padding: 5px 14px;
+  background: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+.print-toolbar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.print-page {
+  position: relative;
+  overflow: hidden;
+  width: 1280px;
+  height: 720px;
+  margin: 0 auto 24px;
+  background: #04121e;
+  /* 列印改為黑、白、灰：先灰階再反轉，深海底色變成白紙、文字變黑 */
+  filter: grayscale(1) invert(1) brightness(1.04) contrast(1.02);
+}
+.print-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.print-vignette {
+  display: none;
+}
+/* 列印檢視不播放任何動畫（見 src/deck/printView.js），頁面一載入即為最終靜態畫面。
+   這裡不再用 transform: none 覆寫 GSAP 殘留的位移，因為那同時會壓掉版面本身
+   的置中位移（例如 S11 標題的 -translate-x-1/2），造成列印時位置跑掉。 */
+.print-page button {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: 1280px 720px;
+    margin: 0;
+  }
+  html, body, #root {
+    height: auto;
+    overflow: visible;
+    background: #04121e;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-toolbar {
+    display: none;
+  }
+  .print-page {
+    margin: 0;
+    break-after: page;
+    page-break-after: always;
+  }
+  .print-page:last-of-type {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}

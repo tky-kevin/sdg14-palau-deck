@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-prof/
+fonts-src/
+scripts/_chars.txt
+*.log
+.claude/
+.DS_Store
+Thumbs.db

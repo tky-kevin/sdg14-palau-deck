@@ -1,0 +1,26 @@
+{
+  "name": "palau-sdg14-deck",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "prebuild": "cmd /c \"if exist dist rmdir /s /q dist\"",
+    "build": "node node_modules/vite/bin/vite.js build && node scripts/inline_build.mjs",
+    "release": "npm run build && node scripts/copy_docs.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "d3-geo": "^3.1.1",
+    "gsap": "^3.12.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "topojson-client": "^3.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.1.0",
+    "vite": "^6.3.5"
+  }
+}
