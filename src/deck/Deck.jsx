@@ -42,6 +42,9 @@ export default function Deck() {
   const [index, setIndex] = useState(fromHash)
   const [overview, setOverview] = useState(false)
   const [notes, setNotes] = useState(false)
+  const [noteFull, setNoteFull] = useState(false)
+  const [vvBox, setVvBox] = useState(null)
+  const notesPanelRef = useRef(null)
   const [editedNotes, setEditedNotes] = useState(readStoredNotes)
   const [baseNotes, setBaseNotes] = useState(readEmbeddedNotes)
   const [saving, setSaving] = useState(false)
@@ -125,6 +128,20 @@ export default function Deck() {
     }
   }, [index])
 
+  // 關閉備忘錄時，若還在全螢幕就一併退出，下次打開才不會卡在滿版
+  const exitNoteFull = () => {
+    setNoteFull(false)
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
+  }
+  const closeNotes = () => {
+    setNotes(false)
+    exitNoteFull()
+  }
+  const toggleNotes = () => {
+    if (notes) closeNotes()
+    else setNotes(true)
+  }
+
   useEffect(() => {
     const onKey = (e) => {
       // 正在編輯備忘錄時，把按鍵留給文字輸入（空白、方向鍵、N 等都不要觸發翻頁）
@@ -143,7 +160,7 @@ export default function Deck() {
         case 'Home': e.preventDefault(); go(0); break
         case 'End': e.preventDefault(); go(SLIDES.length - 1); break
         case 'g': case 'G': setOverview(true); break
-        case 'n': case 'N': setNotes((v) => !v); break
+        case 'n': case 'N': toggleNotes(); break
         case 'f': case 'F':
           if (document.fullscreenElement) document.exitFullscreen()
           else document.documentElement.requestFullscreen()
@@ -153,7 +170,7 @@ export default function Deck() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [index, overview, go, step])
+  }, [index, overview, go, step, notes])
 
   const slide = SLIDES[index]
   const Comp = slide.Comp
@@ -180,6 +197,58 @@ export default function Deck() {
       return next
     })
   }
+
+  // 手機當講稿用：把備忘錄擴到整個畫面，並盡量進入瀏覽器全螢幕（iOS Safari 不支援時僅滿版）
+  const toggleNoteFull = async () => {
+    const next = !noteFull
+    setNoteFull(next)
+    try {
+      if (next) {
+        if (!document.fullscreenElement) await notesPanelRef.current?.requestFullscreen?.()
+      } else if (document.fullscreenElement) {
+        await document.exitFullscreen()
+      }
+    } catch {
+      /* 不支援 element fullscreen 的瀏覽器（多數 iOS）：維持 CSS 滿版即可 */
+    }
+  }
+
+  useEffect(() => {
+    const syncFull = () => {
+      if (!document.fullscreenElement) setNoteFull(false)
+    }
+    document.addEventListener('fullscreenchange', syncFull)
+    return () => document.removeEventListener('fullscreenchange', syncFull)
+  }, [])
+
+  // 手機／窄視窗：版面是固定 1280px 的畫布，側欄在手機上會被縮成細條，
+  // 因此偵測到可視寬度偏窄時，備忘錄一律用滿版呈現。
+  const [smallView, setSmallView] = useState(false)
+  useEffect(() => {
+    const vv = window.visualViewport
+    const check = () => setSmallView(!!vv && vv.width < 1024)
+    check()
+    vv?.addEventListener('resize', check)
+    return () => vv?.removeEventListener('resize', check)
+  }, [])
+  const full = noteFull || smallView
+
+  // 手機瀏覽器可能因為固定 1280px 版面而被縮放，用 visualViewport 對齊「實際看得到」的範圍
+  useEffect(() => {
+    if (!full) return
+    const vv = window.visualViewport
+    const update = () => {
+      if (!vv) return
+      setVvBox({ left: vv.offsetLeft, top: vv.offsetTop, width: vv.width, height: vv.height })
+    }
+    update()
+    vv?.addEventListener('resize', update)
+    vv?.addEventListener('scroll', update)
+    return () => {
+      vv?.removeEventListener('resize', update)
+      vv?.removeEventListener('scroll', update)
+    }
+  }, [full])
 
   const saveAllNotes = async () => {
     if (saving) return
@@ -227,7 +296,7 @@ export default function Deck() {
               <button onClick={() => setOverview(true)} className="rounded px-2 py-1 transition-colors hover:bg-surface2/60 hover:text-muted" title="頁碼總覽（G）">
                 總覽 G
               </button>
-              <button onClick={() => setNotes((v) => !v)} className={`rounded px-2 py-1 transition-colors hover:bg-surface2/60 hover:text-muted ${notes ? 'text-lagoon' : ''}`} title="講者備忘錄（N）">
+              <button onClick={toggleNotes} className={`rounded px-2 py-1 transition-colors hover:bg-surface2/60 hover:text-muted ${notes ? 'text-lagoon' : ''}`} title="講者備忘錄（N）">
                 備忘錄 N
               </button>
               <button
@@ -273,8 +342,23 @@ export default function Deck() {
 
       {/* 講者備忘錄 */}
       {notes && (
-        <aside className="fixed right-0 top-0 z-50 flex h-full w-[400px] flex-col border-l hairline bg-[#050f1a]/[0.97] backdrop-blur-md">
-          <div className="flex items-center justify-between border-b hairline px-5 py-3.5">
+        <aside
+          ref={notesPanelRef}
+          style={
+            full && vvBox
+              ? { left: vvBox.left, top: vvBox.top, width: vvBox.width, height: vvBox.height }
+              : undefined
+          }
+          className={
+            full
+              ? 'fixed z-[60] flex flex-col bg-[#050f1a]'
+              : 'fixed right-0 top-0 z-50 flex h-full w-[400px] max-w-full flex-col border-l hairline bg-[#050f1a]/[0.97] backdrop-blur-md'
+          }
+        >
+          <div
+            className="flex items-center justify-between border-b hairline px-5 py-3.5"
+            style={full ? { paddingTop: 'max(14px, env(safe-area-inset-top))' } : undefined}
+          >
             <div>
               <div className="text-[12px] tracking-wide text-lagoon">
                 講者備忘錄
@@ -292,7 +376,15 @@ export default function Deck() {
                   還原原文
                 </button>
               )}
-              <button onClick={() => setNotes(false)} className="rounded px-2 py-1 text-[16px] text-faint hover:text-ink" title="關閉（N）">
+              <button
+                onClick={toggleNoteFull}
+                className="shrink-0 rounded-full border border-lagoon/35 px-3 py-1 text-[11.5px] text-lagoon transition-colors hover:bg-lagoon/10"
+                title={noteFull ? '縮回側欄' : '全螢幕顯示，適合手機當講稿（可翻頁）'}
+                hidden={smallView}
+              >
+                {noteFull ? '縮小' : '全螢幕'}
+              </button>
+              <button onClick={closeNotes} className="rounded px-2 py-1 text-[16px] text-faint hover:text-ink" title="關閉（N）">
                 ×
               </button>
             </div>
@@ -305,7 +397,10 @@ export default function Deck() {
             autoComplete="off"
             placeholder="可以直接在這裡編輯這一頁的講者備忘錄…"
             aria-label="講者備忘錄"
-            className="notes-scroll notes-editor min-h-0 flex-1 overflow-y-auto px-6 py-5 text-[15px] leading-[2] text-ink/90"
+            style={full ? { fontSize: (vvBox?.width ?? 390) > 900 ? '20px' : '17px', lineHeight: '1.9' } : undefined}
+            className={`notes-scroll notes-editor min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-6 text-ink/90 ${
+              full ? 'py-6' : 'py-5 text-[15px] leading-[2]'
+            }`}
           />
           <div className="flex items-center gap-3 border-t hairline px-5 py-2.5">
             <button
@@ -320,12 +415,33 @@ export default function Deck() {
               {saveMsg || '含全部頁面的備忘錄'}
             </span>
           </div>
-          <div className="flex items-center justify-between border-t hairline px-5 py-3 text-[12px] text-faint">
-            <button onClick={() => go(index - 1)} disabled={index === 0} className="rounded px-2 py-1 hover:text-muted disabled:opacity-30">
+          <div
+            className={`flex items-stretch gap-2 border-t hairline px-4 ${full ? 'py-3' : 'items-center px-5 py-3 text-[12px] text-faint'}`}
+            style={full ? { paddingBottom: 'max(12px, env(safe-area-inset-bottom))' } : undefined}
+          >
+            <button
+              onClick={() => go(index - 1)}
+              disabled={index === 0}
+              className={
+                full
+                  ? 'h-14 flex-1 rounded-xl border border-white/10 bg-white/[0.03] text-[15px] text-ink/85 transition-colors active:bg-white/10 disabled:opacity-30'
+                  : 'rounded px-2 py-1 hover:text-muted disabled:opacity-30'
+              }
+            >
               ← 上一頁
             </button>
-            <span className="num">{index + 1} / {SLIDES.length}</span>
-            <button onClick={() => go(index + 1)} disabled={index === SLIDES.length - 1} className="rounded px-2 py-1 hover:text-muted disabled:opacity-30">
+            <span className={`num self-center text-center ${full ? 'w-20 text-[13px] text-muted' : ''}`}>
+              {index + 1} / {SLIDES.length}
+            </span>
+            <button
+              onClick={() => go(index + 1)}
+              disabled={index === SLIDES.length - 1}
+              className={
+                full
+                  ? 'h-14 flex-1 rounded-xl border border-lagoon/40 bg-lagoon/10 text-[15px] font-medium text-lagoon transition-colors active:bg-lagoon/20 disabled:opacity-30'
+                  : 'rounded px-2 py-1 hover:text-muted disabled:opacity-30'
+              }
+            >
               下一頁 →
             </button>
           </div>
