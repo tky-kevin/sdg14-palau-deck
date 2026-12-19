@@ -101,54 +101,13 @@ export function S16() {
             <span className="shrink-0 text-[12.5px] tracking-[0.3em] text-lagoon">接續</span>
             <p className="text-[15.5px] leading-relaxed text-ink/85">
               四個洞察，收束成兩條政策建議：
-              <span className="font-semibold text-ink">對內</span>守住底線，把錢導回餐桌；
-              <span className="font-semibold text-ink">對外</span>善用籌碼，把資源換回島上。
+              <span className="font-semibold text-lagoon">對內</span>守住底線，把錢導回餐桌；
+              <span className="font-semibold text-lagoon">對外</span>善用籌碼，把資源換回島上。
             </p>
           </div>
         </div>
       </div>
     </SlideFrame>
-  )
-}
-
-const POLICY_PARTS = [
-  { k: 'in', n: '1', tag: '對內', t: '守住底線，把錢導回餐桌', href: '#s17' },
-  { k: 'out', n: '2', tag: '對外', t: '善用籌碼，把資源換回島上', href: '#s18' },
-]
-
-// 兩頁政策建議共用的「同一組結論・兩個部分」位置指示；點另一段可直接跳到該頁
-function PolicySplit({ active }) {
-  return (
-    <div data-anim className="flex shrink-0 items-stretch self-start rounded-full border border-white/[0.08] bg-surface/45 p-1">
-      {POLICY_PARTS.map((p) => {
-        const on = p.k === active
-        const inner = (
-          <>
-            <span
-              className={`num flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-[11.5px] font-bold ${
-                on ? 'bg-lagoon text-abyss' : 'border border-white/15 text-faint'
-              }`}
-            >
-              {p.n}
-            </span>
-            <span className={`font-semibold tracking-[0.18em] ${on ? 'text-lagoon' : 'text-muted'}`}>{p.tag}</span>
-            <span className={on ? 'text-ink' : 'text-faint'}>{p.t}</span>
-          </>
-        )
-        const cls = `flex items-center gap-2.5 rounded-full px-4 py-[7px] text-[14px] leading-none ${
-          on ? 'bg-lagoon/[0.14] shadow-[inset_0_0_0_1px_rgba(63,208,220,0.28)]' : 'hover:bg-white/[0.04]'
-        }`
-        return on ? (
-          <div key={p.k} className={cls} aria-current="step">
-            {inner}
-          </div>
-        ) : (
-          <a key={p.k} href={p.href} className={cls}>
-            {inner}
-          </a>
-        )
-      })}
-    </div>
   )
 }
 
@@ -194,25 +153,13 @@ export function S17() {
       section="conclusion"
       title={
         <>
-          政策建議（一）
-          <span className="mx-3 inline-block rounded-full border border-lagoon/45 bg-lagoon/10 px-3.5 py-[3px] align-[4px] font-body text-[15px] font-semibold tracking-[0.22em] text-lagoon">
-            對內
-          </span>
-          守住底線，把錢導回餐桌
-        </>
-      }
-      sub={
-        <>
-          <div>政策建議 1／2・對內</div>
-          <div className="mt-0.5 text-[12px] text-faint">對應 TOWS：WO・WT</div>
+          <span className="text-lagoon">對內</span>政策建議：守住底線，把錢導回餐桌
         </>
       }
     >
       <div ref={rootRef} className="flex h-full flex-col">
-        <PolicySplit active="in" />
-
         {/* 治理條件 */}
-        <div data-anim className="mt-3 flex shrink-0 items-center gap-3">
+        <div data-anim className="flex shrink-0 items-center gap-3">
           <span className="shrink-0 text-[13.5px] tracking-[0.3em] text-muted">治理條件</span>
           {['海洋空間規劃數據全公開', '16 州・領袖・婦女進決策', '科學規劃＋公開聽證', '≥30% 不可交易核心'].map((t) => (
             <span key={t} className="rounded-full border border-lagoon/35 px-4 py-1.5 text-[14.5px] text-ink/85">
@@ -350,23 +297,11 @@ export function S18() {
       section="conclusion"
       title={
         <>
-          政策建議（二）
-          <span className="mx-3 inline-block rounded-full border border-lagoon/45 bg-lagoon/10 px-3.5 py-[3px] align-[4px] font-body text-[15px] font-semibold tracking-[0.22em] text-lagoon">
-            對外
-          </span>
-          善用籌碼，把資源換回島上
-        </>
-      }
-      sub={
-        <>
-          <div>政策建議 2／2・對外</div>
-          <div className="mt-0.5 text-[12px] text-faint">對應 TOWS：WO・ST</div>
+          <span className="text-lagoon">對外</span>政策建議：善用籌碼，把資源換回島上
         </>
       }
     >
       <div className="flex h-full flex-col">
-        <PolicySplit active="out" />
-
         <div className="flex min-h-0 flex-1 items-center">
           <div className="flex w-full gap-12">
           {/* 01 科技賦能：用國際聲望換三項監測科技 */}
