@@ -191,9 +191,15 @@ export function S17() {
             <filter id="s17-soft" x="-60%" y="-600%" width="220%" height="1300%">
               <feGaussianBlur stdDeviation="6" />
             </filter>
-            <clipPath id="s17-rail-clip">
-              <rect x="72" y="136" width="1044" height="64" />
-            </clipPath>
+            <linearGradient id="s17-rail-fade" gradientUnits="userSpaceOnUse" x1="72" y1="0" x2="1116" y2="0">
+              <stop offset="0" stopColor="#fff" stopOpacity="0" />
+              <stop offset="0.08" stopColor="#fff" stopOpacity="1" />
+              <stop offset="0.92" stopColor="#fff" stopOpacity="1" />
+              <stop offset="1" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
+            <mask id="s17-rail-fade-mask" maskUnits="userSpaceOnUse" x="72" y="120" width="1044" height="96">
+              <rect x="72" y="120" width="1044" height="96" fill="url(#s17-rail-fade)" />
+            </mask>
           </defs>
 
           {/* 水平主軸：一條不彎曲的資金動線，由左流向餐桌 */}
@@ -210,8 +216,8 @@ export function S17() {
 
           <circle cx="1040" cy="168" r="54" fill="url(#s17-end)" />
 
-          {/* 流動光輝：沿水平軸由左掃到右，不超出軸線 */}
-          <g clipPath="url(#s17-rail-clip)">
+          {/* 流動光輝：沿水平軸由左掃到右，兩端以漸層淡出，不在端點被硬切 */}
+          <g mask="url(#s17-rail-fade-mask)">
             <g data-s17-glow opacity="0" filter="url(#s17-soft)">
               <rect x="-160" y="164" width="320" height="8" rx="4" fill="url(#s17-sweep)" />
               <ellipse cx="0" cy="168" rx="42" ry="16" fill="url(#s17-orb)" />
@@ -249,7 +255,7 @@ export function S17() {
         </svg>
 
         {/* 一句話總結整條動線 */}
-        <div data-anim className="shrink-0 border-t border-white/10 pt-4">
+        <div data-anim className="shrink-0">
           <div className="flex items-baseline gap-4">
             <span className="shrink-0 text-[12.5px] tracking-[0.3em] text-kelp">結果</span>
             <p className="text-[15.5px] leading-relaxed text-ink/85">
@@ -301,9 +307,9 @@ export function S18() {
         </>
       }
     >
-      <div className="flex h-full flex-col">
-        <div className="flex min-h-0 flex-1 items-center">
-          <div className="flex w-full gap-12">
+      <div className="grid h-full grid-rows-[1fr]">
+        {/* 中段：在整個內容區垂直置中 */}
+        <div className="col-start-1 row-start-1 flex w-full items-center gap-12 self-center">
           {/* 01 科技賦能：用國際聲望換三項監測科技 */}
         <div data-anim className="relative flex min-w-0 flex-1 basis-0 flex-col">
           <div className="flex items-center gap-3">
@@ -319,9 +325,9 @@ export function S18() {
             全球第一個批准《公海條約》的國家，用國際環保聲望向國際組織爭取科技，補上巡邏船的不足。
           </p>
 
-          <div className="mt-6 flex flex-col gap-4">
-            {S18_TECH.map((t, i) => (
-              <div key={t.name} className={`flex gap-4 ${i > 0 ? 'border-t border-white/10 pt-4' : ''}`}>
+          <div className="mt-6 flex flex-col gap-7">
+            {S18_TECH.map((t) => (
+              <div key={t.name} className="flex gap-4">
                 <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-lagoon/35 bg-lagoon/[0.07]">
                   <span className="h-1.5 w-1.5 rounded-full bg-lagoon" />
                 </span>
@@ -354,9 +360,9 @@ export function S18() {
             面對日本要求開放捕魚的壓力，在堅守 80% 禁漁精神下，把談判桌上的一手從「漁權」換成「投資與經營」。
           </p>
 
-          <div className="mt-6 flex flex-col gap-4">
-            {S18_DEALS.map((d, i) => (
-              <div key={d.t} className={`flex gap-4 ${i > 0 ? 'border-t border-white/10 pt-4' : ''}`}>
+          <div className="mt-6 flex flex-col gap-7">
+            {S18_DEALS.map((d) => (
+              <div key={d.t} className="flex gap-4">
                 <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-lagoon/35 bg-lagoon/[0.07]">
                   <span className="h-1.5 w-1.5 rounded-full bg-lagoon" />
                 </span>
@@ -369,10 +375,9 @@ export function S18() {
           </div>
         </div>
         </div>
-        </div>
 
-        {/* 與 S17 相同的「結果」收束 */}
-        <div data-anim className="shrink-0 border-t border-white/10 pt-4">
+        {/* 結果：固定在內容區底部 */}
+        <div data-anim className="col-start-1 row-start-1 self-end">
           <div className="flex items-baseline gap-4">
             <span className="shrink-0 text-[12.5px] tracking-[0.3em] text-kelp">結果</span>
             <p className="text-[15.5px] leading-relaxed text-ink/85">
