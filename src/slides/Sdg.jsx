@@ -371,7 +371,7 @@ export function S05() {
               <span className="absolute left-0 top-0 h-[16px] w-px bg-lagoon/60" />
               <span className="absolute right-0 top-0 h-[16px] w-px bg-lagoon/60" />
               <span className="absolute inset-x-0 top-0 border-t border-lagoon/60" />
-              <span className="absolute inset-x-0 top-[13px] text-center text-[13px] font-medium text-lagoon">還差 3.6 倍</span>
+              <span className="absolute inset-x-0 top-[13px] text-center text-[13px] font-medium text-lagoon">還差 21.6 個百分點</span>
             </div>
           </div>
         </div>

@@ -52,73 +52,116 @@ export function S12() {
   )
 }
 
-const TOWS = [
-  { k: 'SO', t: '用聲望換資金', d: 'BBNJ 首批准國 × 藍色金融、氣候資金', c: '#3fd0dc', col: 2, row: 2 },
-  { k: 'WO', t: '用科技補短板', d: '衛星暗船偵測、eDNA、冷鏈與集魚裝置', c: '#3fd0dc', col: 2, row: 3 },
-  { k: 'ST', t: '用法律擋壓力', d: '科學證據與程序，擋住日本開放要求', c: '#ff6f61', col: 3, row: 2 },
-  { k: 'WT', t: '守底線再轉型', d: '30% 永久不可交易 × 公正轉型基金', c: '#ff6f61', col: 3, row: 3 },
-]
+const SWOT = {
+  S: {
+    label: '優勢', en: 'STRENGTHS',
+    items: ['世界最嚴格的海洋法制（80% 禁漁）', '流傳百年的 bul 傳統治理', '全球第一個批准《公海條約》的聲望'],
+  },
+  W: {
+    label: '劣勢', en: 'WEAKNESSES',
+    items: ['人口僅 1.7 萬，稅基狹窄', '冷鏈、漁港等基礎建設不足', '巡邏船艇有限，執法能量跟不上'],
+  },
+  O: {
+    label: '機會', en: 'OPPORTUNITIES',
+    items: ['藍色金融與氣候資金', 'BBNJ 生效後的話語權', '30×30 的國際資金窗口'],
+  },
+  T: {
+    label: '威脅', en: 'THREATS',
+    items: ['海水暖化與珊瑚白化', '日本要求開放漁區', '盜漁與微塑膠入侵'],
+  },
+}
+
+const TOWS = {
+  SO: {
+    t: '用聲望換資金', c: '#3fd0dc',
+    items: ['以 BBNJ 首批准國身分申請藍色金融', '對接氣候基金，補足調適經費缺口', '把保護區成果轉為國際合作籌碼'],
+  },
+  WO: {
+    t: '用科技補短板', c: '#3fd0dc',
+    items: ['衛星暗船偵測與合成孔徑雷達', 'eDNA 低成本掌握魚群生態', '冷鏈與集魚裝置，讓本土漁船出得去'],
+  },
+  ST: {
+    t: '用法律擋壓力', c: '#ff6f61',
+    items: ['以科學證據回應日本開放要求', '守住 80% 架構與程序正義', '用國際承諾提高片面退出的成本'],
+  },
+  WT: {
+    t: '守底線再轉型', c: '#ff6f61',
+    items: ['30% 永久不可交易的禁漁核心', '公正轉型基金照顧漁民與家庭', '分級動態管理，不做一次性砍半'],
+  },
+}
+
+function SwotHead({ k }) {
+  const s = SWOT[k]
+  return (
+    <div
+      data-anim
+      className="flex flex-col rounded-xl border border-white/[0.07] bg-surface/50 px-5 py-4"
+    >
+      <div className="flex items-baseline gap-2.5">
+        <span className="font-display text-[27px] font-bold leading-none text-ink">{k}</span>
+        <span className="text-[15px] font-semibold text-ink/90">{s.label}</span>
+        <span className="text-[10px] tracking-[0.18em] text-faint">{s.en}</span>
+      </div>
+      <ul className="mt-2.5 space-y-[5px]">
+        {s.items.map((it) => (
+          <li key={it} className="flex gap-2 text-[12.5px] leading-[1.45] text-muted">
+            <span className="mt-[7px] h-[3px] w-[3px] shrink-0 rounded-full bg-muted/60" />
+            <span>{it}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function TowsCell({ k }) {
+  const x = TOWS[k]
+  return (
+    <div
+      data-anim
+      className="relative flex flex-col overflow-hidden rounded-xl border p-5"
+      style={{
+        borderColor: `${x.c}33`,
+        background: `linear-gradient(155deg, ${x.c}10, rgba(10,34,51,0.55) 62%)`,
+      }}
+    >
+      <div className="flex items-center justify-between">
+        <span className="num text-[12px] tracking-[0.28em]" style={{ color: x.c }}>{k}</span>
+        <span className="text-[11px] tracking-[0.14em] text-faint">{k[0]} × {k[1]}</span>
+      </div>
+      <div className="mt-1.5 font-display text-[22px] font-bold leading-tight text-ink">{x.t}</div>
+      <ul className="mt-2.5 space-y-[5px]">
+        {x.items.map((it) => (
+          <li key={it} className="flex gap-2.5 text-[13.5px] leading-[1.45] text-ink/80">
+            <span className="mt-[8px] h-[4px] w-[4px] shrink-0 rounded-full" style={{ background: x.c }} />
+            <span>{it}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
 
 export function S13() {
   return (
     <SlideFrame section="action" title="SWOT × TOWS：扛大國責任的小國口袋">
-      <div className="grid h-full grid-cols-[140px_1fr_1fr] grid-rows-[60px_1fr_1fr] gap-3 px-8 py-6 -translate-x-4">
-        <div />
-
-        <div data-anim className="flex flex-col items-center justify-end pb-1">
-          <div className="flex items-baseline gap-2">
-            <span className="font-display text-[24px] font-bold leading-none text-lagoon">O</span>
-            <span className="text-[15px] font-medium text-ink/85">機會</span>
-          </div>
-          <div className="mt-1.5 text-[14px] text-muted">藍色金融・氣候資金</div>
-        </div>
-        <div data-anim className="flex flex-col items-center justify-end pb-1">
-          <div className="flex items-baseline gap-2">
-            <span className="font-display text-[24px] font-bold leading-none text-coral">T</span>
-            <span className="text-[15px] font-medium text-ink/85">威脅</span>
-          </div>
-          <div className="mt-1.5 text-[14px] text-muted">暖化・日本要求開放</div>
+      <div className="grid h-full grid-cols-[250px_1fr_1fr] grid-rows-[160px_1fr_1fr] gap-3">
+        {/* 左上角：讀圖說明 */}
+        <div className="flex flex-col justify-center rounded-xl border border-dashed border-white/[0.08] px-5">
+          <span className="text-[11.5px] tracking-[0.28em] text-faint">策略配對</span>
+          <span className="mt-2 text-[13px] leading-[1.7] text-muted">橫向：內部條件<br />縱向：外部環境</span>
         </div>
 
-        <div data-anim className="flex flex-col items-center justify-center">
-          <div className="flex items-baseline gap-1.5">
-            <span className="font-display text-[28px] font-bold leading-none text-ink/70">S</span>
-            <span className="text-[15px] font-medium text-ink/85">優勢</span>
-          </div>
-          <span className="mt-1.5 text-[13px] text-muted">法制・治理・聲望</span>
-        </div>
+        <SwotHead k="S" />
+        <SwotHead k="W" />
 
-        {TOWS.map((x) => (
-          <div
-            key={x.k}
-            data-anim
-            className="card relative flex flex-col overflow-hidden !rounded-2xl p-6"
-            style={{
-              gridColumn: x.col,
-              gridRow: x.row,
-              borderColor: `${x.c}3d`,
-              background: `linear-gradient(160deg, ${x.c}14, rgba(10,34,51,0.55) 62%)`,
-            }}
-          >
-            <div className="text-[14px] tracking-[0.3em]" style={{ color: x.c }}>{x.k}</div>
-            <div className="mt-auto font-display text-[31px] font-bold leading-tight text-ink">{x.t}</div>
-            <div className="mt-2 text-[16.5px] leading-relaxed text-muted">{x.d}</div>
-            <span
-              className="pointer-events-none absolute -bottom-7 right-2 font-display text-[100px] font-bold leading-none"
-              style={{ color: x.c, opacity: 0.06 }}
-            >
-              {x.k}
-            </span>
-          </div>
-        ))}
+        <SwotHead k="O" />
+        <TowsCell k="SO" />
+        <TowsCell k="WO" />
 
-        <div data-anim className="flex flex-col items-center justify-center">
-          <div className="flex items-baseline gap-1.5">
-            <span className="font-display text-[28px] font-bold leading-none text-ink/70">W</span>
-            <span className="text-[15px] font-medium text-ink/85">劣勢</span>
-          </div>
-          <span className="mt-1.5 text-[13px] text-muted">人口・基建</span>
-        </div>
+        <SwotHead k="T" />
+        <TowsCell k="ST" />
+        <TowsCell k="WT" />
       </div>
     </SlideFrame>
   )

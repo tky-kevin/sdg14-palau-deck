@@ -97,24 +97,13 @@ export function S16() {
   )
 }
 
-const S17_NODES = [
-  { x: 90, y: 100, t: '環境費・規費', d: '旅客與漁業' },
-  { x: 330, y: 160, t: '轉型基金', d: '制度化專款' },
-  { x: 560, y: 220, t: '冷鏈・集魚', d: '各州建置' },
-  { x: 790, y: 280, t: '平價鮪魚', d: '回到餐桌' },
-  { x: 1020, y: 340, t: '減少近岸捕撈', d: '保育的收益，回到承擔代價的家庭與漁民' },
+const S17_STEPS = [
+  { x: 112, stage: '財源', t: ['觀光環境費', '與漁業規費'], d: ['旅客環境費與入漁規費，', '成為穩定的保育財源'] },
+  { x: 344, stage: '制度', t: ['海洋公正', '轉型基金'], d: ['兩筆收入制度化、專款專用，', '不與一般預算混用'] },
+  { x: 576, stage: '建設', t: ['各州冷鏈', '與集魚裝置'], d: ['在 16 州建置小型冷鏈，', '讓本土漁船捕得到、運得回'] },
+  { x: 808, stage: '供應', t: ['平價鮪魚', '回到餐桌'], d: ['以合理價格供應本地市場，', '取代進口與高價鮪魚'] },
+  { x: 1040, stage: '減壓', t: ['近岸捕撈', '壓力下降'], d: ['家庭不必回頭抓礁魚，', '珊瑚礁生態得以喘息'] },
 ]
-
-function s17Curve(pts) {
-  let d = `M ${pts[0].x} ${pts[0].y}`
-  for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1]
-    const b = pts[i]
-    const dx = (b.x - a.x) * 0.45
-    d += ` C ${a.x + dx} ${a.y} ${b.x - dx} ${b.y} ${b.x} ${b.y}`
-  }
-  return d
-}
 
 export function S17() {
   const rootRef = useRef(null)
@@ -123,15 +112,22 @@ export function S17() {
     if (isPrintView()) return
     const root = rootRef.current
     if (!root) return
-    const pipe = root.querySelector('[data-s17-pipe]')
-    const flow = root.querySelector('[data-s17-flow]')
-    const len = pipe.getTotalLength()
-    gsap.set(pipe, { strokeDasharray: len, strokeDashoffset: len })
-    gsap.set(flow, { opacity: 0 })
-    const tl = gsap.timeline({ delay: 0.3 })
-    tl.to(pipe, { strokeDashoffset: 0, duration: 1.2, ease: 'power2.inOut' })
-      .to(flow, { opacity: 1, duration: 0.4 }, 1.0)
-    const loop = gsap.to(flow, { strokeDashoffset: -40, duration: 1.1, ease: 'none', repeat: -1, delay: 1.3 })
+    const glow = root.querySelector('[data-s17-glow]')
+    if (!glow) return
+
+    // 只保留「光輝沿著水平軸流動」：一道柔光由左掃到右，週而復始
+    gsap.set(glow, { x: -160, opacity: 0 })
+    const tl = gsap.timeline({ delay: 0.35 })
+    tl.to(glow, { opacity: 1, duration: 0.7 })
+    const loop = gsap.to(glow, {
+      x: 1290,
+      duration: 4.8,
+      ease: 'none',
+      repeat: -1,
+      delay: 0.4,
+    })
+
+    if (import.meta.env.DEV) window.__s17 = { tl, loop }
     return () => {
       tl.kill()
       loop.kill()
@@ -151,53 +147,95 @@ export function S17() {
           ))}
         </div>
 
-        <svg className="mt-4 block min-h-0 w-full flex-1" viewBox="0 20 1180 480" fill="none">
+        <svg className="my-auto block w-full" viewBox="0 0 1152 300" fill="none">
           <defs>
-            <radialGradient id="s17-glow" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0" stopColor="#3fd0dc" stopOpacity="0.3" />
+            <linearGradient id="s17-axis" gradientUnits="userSpaceOnUse" x1="72" y1="0" x2="1112" y2="0">
+              <stop offset="0" stopColor="#3fd0dc" stopOpacity="0.22" />
+              <stop offset="0.55" stopColor="#3fd0dc" stopOpacity="0.55" />
+              <stop offset="1" stopColor="#6fcf97" stopOpacity="0.9" />
+            </linearGradient>
+            <linearGradient id="s17-sweep" gradientUnits="userSpaceOnUse" x1="-160" y1="0" x2="160" y2="0">
+              <stop offset="0" stopColor="#e9f4f2" stopOpacity="0" />
+              <stop offset="0.5" stopColor="#e9f4f2" stopOpacity="0.95" />
+              <stop offset="1" stopColor="#e9f4f2" stopOpacity="0" />
+            </linearGradient>
+            <radialGradient id="s17-orb" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stopColor="#c8f4f8" stopOpacity="0.5" />
               <stop offset="1" stopColor="#3fd0dc" stopOpacity="0" />
             </radialGradient>
+            <radialGradient id="s17-end" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stopColor="#6fcf97" stopOpacity="0.26" />
+              <stop offset="1" stopColor="#6fcf97" stopOpacity="0" />
+            </radialGradient>
+            <filter id="s17-soft" x="-60%" y="-600%" width="220%" height="1300%">
+              <feGaussianBlur stdDeviation="6" />
+            </filter>
+            <clipPath id="s17-rail-clip">
+              <rect x="72" y="136" width="1044" height="64" />
+            </clipPath>
           </defs>
 
-          {/* 資金管路 */}
+          {/* 水平主軸：一條不彎曲的資金動線，由左流向餐桌 */}
+          <line x1="72" y1="168" x2="1112" y2="168" stroke="#8fb0bc" strokeOpacity="0.16" strokeWidth="2" />
+          <line x1="72" y1="168" x2="1112" y2="168" stroke="url(#s17-axis)" strokeWidth="2.5" strokeLinecap="round" />
           <path
-            data-s17-pipe
-            d={s17Curve(S17_NODES)}
-            stroke="#3fd0dc"
-            strokeOpacity="0.4"
-            strokeWidth="3"
+            d="M 1102 161 L 1114 168 L 1102 175"
+            stroke="#6fcf97"
+            strokeOpacity="0.8"
+            strokeWidth="2.2"
             strokeLinecap="round"
-          />
-          <path
-            data-s17-flow
-            d={s17Curve(S17_NODES)}
-            stroke="#3fd0dc"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeDasharray="14 26"
+            strokeLinejoin="round"
           />
 
-          <circle cx="1020" cy="340" r="52" fill="url(#s17-glow)" />
+          <circle cx="1040" cy="168" r="54" fill="url(#s17-end)" />
 
-          {S17_NODES.map((n, i) => (
-            <g key={n.t} data-anim>
-              <circle cx={n.x} cy={n.y} r="28" fill="#04121e" stroke="#3fd0dc" strokeOpacity="0.55" />
-              <text x={n.x} y={n.y + 7} textAnchor="middle" fill="#3fd0dc" fontSize="19" fontWeight="700" fontFamily="Noto Serif TC">
-                {i + 1}
-              </text>
-              <text x={n.x} y={n.y + 62} textAnchor="middle" fill="#e9f4f2" fontSize="24" fontWeight="600" fontFamily="Noto Serif TC">
-                {n.t}
-              </text>
-              <text x={n.x} y={n.y + 102} textAnchor="middle" fill="#8fb0bc" fontSize="16">
-                {(n.d.length > 9 ? n.d.split('，') : [n.d]).map((line, li) => (
-                  <tspan key={line} x={n.x} dy={li === 0 ? 0 : 21}>
-                    {line}
-                  </tspan>
-                ))}
-              </text>
+          {/* 流動光輝：沿水平軸由左掃到右，不超出軸線 */}
+          <g clipPath="url(#s17-rail-clip)">
+            <g data-s17-glow opacity="0" filter="url(#s17-soft)">
+              <rect x="-160" y="164" width="320" height="8" rx="4" fill="url(#s17-sweep)" />
+              <ellipse cx="0" cy="168" rx="42" ry="16" fill="url(#s17-orb)" />
             </g>
-          ))}
+          </g>
+
+          {S17_STEPS.map((s, i) => {
+            const last = i === S17_STEPS.length - 1
+            const c = last ? '#6fcf97' : '#3fd0dc'
+            return (
+              <g key={s.stage} data-anim>
+                <text x={s.x} y="34" textAnchor="middle" fill={c} fillOpacity="0.9" fontSize="12.5" letterSpacing="4">
+                  {s.stage}
+                </text>
+                <text x={s.x} y="72" textAnchor="middle" fill="#e9f4f2" fontSize="21" fontWeight="600" fontFamily="Noto Serif TC">
+                  {s.t[0]}
+                </text>
+                <text x={s.x} y="101" textAnchor="middle" fill="#e9f4f2" fontSize="21" fontWeight="600" fontFamily="Noto Serif TC">
+                  {s.t[1]}
+                </text>
+                <line x1={s.x} y1="120" x2={s.x} y2="144" stroke={c} strokeOpacity="0.3" strokeWidth="1.2" />
+                <circle cx={s.x} cy="168" r="25" fill="#04121e" stroke={c} strokeOpacity="0.5" strokeWidth="1.5" />
+                <circle cx={s.x} cy="168" r="25" fill={c} fillOpacity="0.07" />
+                <text x={s.x} y="175" textAnchor="middle" fill={c} fontSize="17" fontWeight="700" fontFamily="Noto Serif TC">
+                  {`0${i + 1}`}
+                </text>
+                {s.d.map((line, li) => (
+                  <text key={line} x={s.x} y={216 + li * 25} textAnchor="middle" fill="#8fb0bc" fontSize="14.5">
+                    {line}
+                  </text>
+                ))}
+              </g>
+            )
+          })}
         </svg>
+
+        {/* 一句話總結整條動線 */}
+        <div data-anim className="shrink-0 border-t border-white/10 pt-4">
+          <div className="flex items-baseline gap-4">
+            <span className="shrink-0 text-[12.5px] tracking-[0.3em] text-kelp">結果</span>
+            <p className="text-[15.5px] leading-relaxed text-ink/85">
+              保育的收益沿著制度流回餐桌：家庭不必回頭抓礁魚，近岸珊瑚礁的壓力自然下降。
+            </p>
+          </div>
+        </div>
       </div>
     </SlideFrame>
   )
