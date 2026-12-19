@@ -426,8 +426,8 @@ export function S15() {
 
           {/* C：唯一穿過紅線的路 */}
           <g data-anim>
-            <text x="498" y="432" fill="#3fd0dc" fontSize="30" fontWeight="700" fontFamily="Noto Serif TC">C 條件式混合</text>
-            <text x="498" y="524" fill="#8fb0bc" fontSize="14.5">守住核心，有條件微調</text>
+            <text x="498" y="432" fill="#3fd0dc" fontSize="30" fontWeight="700" fontFamily="Noto Serif TC">C 分級動態管理</text>
+            <text x="498" y="524" fill="#8fb0bc" fontSize="14.5">30% 永久核心，50% 附條件開放</text>
           </g>
 
           <circle cx="1052" cy="470" r="26" fill="url(#s15-glow)" />
