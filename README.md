@@ -8,6 +8,18 @@
 
 **開發模式**：`npm install` 後執行 `npm run dev`，開啟 http://localhost:5173。
 
+## 成品（GitHub Release）
+
+<https://github.com/tky-kevin/sdg14-palau-deck/releases/latest>
+
+| 檔案 | 用途 |
+| --- | --- |
+| `sdg14-palau-report-v2.0.html` | 單檔離線簡報（22 頁，與 `docs/index.html` 相同） |
+| `sdg14-palau-report-v2.0.pdf` | 完整 22 頁 PDF（16:9 黑、白、灰列印配色） |
+| `sdg14-palau-report-v2.0_6up.pdf` | 6 面一頁列印 PDF（A4 橫式、2×3，共 4 張） |
+
+重新產生：先 `npm run build` 更新 `docs/index.html`，再執行 `python tools/build_deliverables.py`（需 Playwright + Chrome、PyMuPDF）。成品會產出在 `成品/`，不納入版控。
+
 ## 操作
 
 | 按鍵 | 功能 |
@@ -61,6 +73,7 @@ src/
 ├─ data/       文字內容、參考文獻、逐字稿
 └─ assets/     字型子集
 scripts/       建置、字型子集、資料處理腳本
+tools/         成品建置（單檔 HTML、完整 PDF、6 面一頁 PDF）
 docs/          GitHub Pages 發佈目錄（建置產物）
 reference/     書面報告（參考資料）
 ```
