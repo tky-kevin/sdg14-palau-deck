@@ -307,9 +307,10 @@ export function S18() {
         </>
       }
     >
-      <div className="grid h-full grid-rows-[1fr]">
-        {/* 中段：在整個內容區垂直置中 */}
-        <div className="col-start-1 row-start-1 flex w-full items-center gap-12 self-center">
+      <div className="flex h-full flex-col">
+        {/* 中段：在標題與「結果」之間垂直置中（pb-6 抵銷標題的 mb-6，讓上下留白一致） */}
+        <div className="flex min-h-0 flex-1 items-center pb-6">
+          <div className="flex w-full gap-12">
           {/* 01 科技賦能：用國際聲望換三項監測科技 */}
         <div data-anim className="relative flex min-w-0 flex-1 basis-0 flex-col">
           <div className="flex items-center gap-3">
@@ -375,9 +376,10 @@ export function S18() {
           </div>
         </div>
         </div>
+        </div>
 
         {/* 結果：固定在內容區底部 */}
-        <div data-anim className="col-start-1 row-start-1 self-end">
+        <div data-anim className="shrink-0">
           <div className="flex items-baseline gap-4">
             <span className="shrink-0 text-[12.5px] tracking-[0.3em] text-kelp">結果</span>
             <p className="text-[15.5px] leading-relaxed text-ink/85">
